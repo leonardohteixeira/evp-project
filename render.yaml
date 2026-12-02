@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: evp-project
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: juris-sc-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: JURIS_SC_DB_PATH
+        value: /var/data/juris_sc.sqlite3
+      - key: EPROC_DELAY_SECONDS
+        value: "1.0"
+      - key: EPROC_USUARIO
+        sync: false
+      - key: EPROC_SENHA
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: JURIS_SC_SESSION_SECRET
+        sync: false
+      - key: JURIS_SC_REQUIRE_AUTH
+        value: "true"

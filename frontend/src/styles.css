@@ -87,6 +87,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 14px; }
 .topbar-separator { width: 1px; height: 31px; background: var(--border); }
 .local-avatar { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; background: #e8eef8; color: #385170; font-weight: 720; }
+.account-button { max-width: 300px; padding: 0; border: 0; display: flex; align-items: center; gap: 9px; background: transparent; cursor: pointer; }
+.account-email { max-width: 170px; overflow: hidden; color: #50617c; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.account-logout { color: var(--blue-700); font-size: 12px; font-weight: 700; }
+.auth-page { min-height: 100vh; padding: 24px; display: grid; place-items: center; background: radial-gradient(circle at 50% 20%, #e7f0ff, transparent 50%), var(--canvas); }
+.auth-card { width: min(100%, 430px); padding: 42px 36px 36px; border: 1px solid var(--border); border-radius: 18px; background: #fff; box-shadow: 0 18px 60px rgba(23, 48, 86, .1); text-align: center; }
+.auth-mark { width: 48px; height: 48px; margin: 0 auto 18px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--navy-900); font-size: 23px; font-weight: 760; }
+.auth-eyebrow { margin: 0; color: var(--blue-700); font-size: 11px; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+.auth-card h1 { margin: 9px 0 0; color: var(--text); font-size: 26px; letter-spacing: -.035em; }
+.auth-copy { margin: 11px 0 23px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.google-signin-button { min-height: 44px; display: flex; justify-content: center; }
+.auth-card > small { display: block; margin-top: 22px; color: #8490a3; font-size: 11px; }
+.auth-error { margin: 14px 0 0; color: #b03d42; font-size: 12px; line-height: 1.45; }
 .icon-button { width: 38px; height: 38px; border: 0; border-radius: 9px; display: inline-grid; place-items: center; color: #50617c; background: transparent; cursor: pointer; text-decoration: none; }
 .icon-button:hover { color: var(--text); background: #eef3fa; }
 .icon-button:disabled { opacity: .38; cursor: not-allowed; }
@@ -347,6 +359,10 @@ tbody tr:hover:not(.empty-row) { background: #fbfcfe; }
 @media (max-width: 560px) {
   .topbar-actions .icon-button, .topbar-separator { display: none; }
   .local-avatar { width: 34px; height: 34px; }
+  .account-button { gap: 6px; }
+  .account-email { display: none; }
+  .account-logout { font-size: 11px; }
+  .auth-card { padding: 34px 22px 28px; }
   .upload-panel { min-height: 266px; }
   .dropzone { min-height: 236px; padding: 22px 12px; }
   .dropzone h2 { font-size: 18px; }

@@ -3,6 +3,8 @@ import type {
   ConsultationRun,
   DashboardData,
   HealthResponse,
+  AuthConfig,
+  AuthUser,
 } from "../types";
 
 const API_ROOT = import.meta.env.VITE_API_URL ?? "";
@@ -12,6 +14,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(`${API_ROOT}${path}`, {
       ...init,
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
         ...init?.headers,
@@ -28,6 +31,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  authConfig: () => request<AuthConfig>("/api/auth/config"),
+  authMe: () => request<{ authenticated: boolean; user: AuthUser | null }>("/api/auth/me"),
+  googleLogin: (credential: string) =>
+    request<{ authenticated: boolean; user: AuthUser }>("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ credential }),
+    }),
+  logout: () =>
+    request<{ authenticated: boolean }>("/api/auth/logout", {
+      method: "POST",
+      body: "{}",
+    }),
   health: () => request<HealthResponse>("/api/health"),
   dashboard: () => request<DashboardData>("/api/dashboard"),
   listRuns: () => request<ConsultationRun[]>("/api/runs"),

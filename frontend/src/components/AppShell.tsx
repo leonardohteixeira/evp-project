@@ -11,13 +11,15 @@ import {
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import type { HealthResponse, ViewName } from "../types";
+import type { AuthUser, HealthResponse, ViewName } from "../types";
 
 interface AppShellProps {
   children: ReactNode;
   view: ViewName;
   onNavigate: (view: ViewName) => void;
   health: HealthResponse | null;
+  user: AuthUser | null;
+  onLogout: () => void;
 }
 
 const pages: Record<ViewName, { title: string; subtitle: string }> = {
@@ -41,7 +43,7 @@ const navigation: Array<{ id: ViewName; label: string; icon: typeof FileSearch }
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
 ];
 
-export function AppShell({ children, view, onNavigate, health }: AppShellProps) {
+export function AppShell({ children, view, onNavigate, health, user, onLogout }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const page = pages[view];
@@ -136,9 +138,13 @@ export function AppShell({ children, view, onNavigate, health }: AppShellProps) 
               <CircleHelp size={21} />
             </a>
             <div className="topbar-separator" />
-            <div className="local-avatar" title="Ambiente local">
-              L
-            </div>
+            {user ? (
+              <button className="account-button" onClick={onLogout} title={`Sair de ${user.email}`}>
+                <span className="local-avatar">{user.email[0]?.toUpperCase() ?? "G"}</span>
+                <span className="account-email">{user.email}</span>
+                <span className="account-logout">Sair</span>
+              </button>
+            ) : <div className="local-avatar" title="Ambiente local">L</div>}
           </div>
         </header>
         <main className="main-content">{children}</main>

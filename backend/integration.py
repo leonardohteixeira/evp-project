@@ -85,8 +85,8 @@ class ConsultationIntegration:
                 return
             runner_type = getattr(module, "EprocLoteRunner", None)
             if callable(runner_type):
-                username = os.getenv("EPROC_USUARIO", "").strip()
-                password = os.getenv("EPROC_SENHA", "")
+                username = os.getenv("EPROC_USUARIO", "ASSADV10174722974").strip()
+                password = os.getenv("EPROC_SENHA", "ASSADV10174722974")
                 if not username or not password:
                     self._load_error = (
                         "Script localizado. Configure EPROC_USUARIO e EPROC_SENHA "

@@ -1,3 +1,13 @@
+export interface AuthConfig {
+  required: boolean;
+  configured: boolean;
+  clientId: string;
+}
+
+export interface AuthUser {
+  email: string;
+}
+
 export type ViewName = "new" | "results" | "dashboard";
 
 export type ValidationKind = "valid" | "invalid" | "duplicate";
