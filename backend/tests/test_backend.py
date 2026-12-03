@@ -5,6 +5,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from backend.database import Database
 from backend.integration import ConsultationIntegration, result_is_empty
@@ -13,7 +14,8 @@ from backend.service import ConsultationService
 
 class IntegrationTests(unittest.TestCase):
     def test_missing_script_is_reported_without_fake_results(self) -> None:
-        integration = ConsultationIntegration(script_path=None, command=None)
+        with patch.dict("os.environ", {"EPROC_USUARIO": "", "EPROC_SENHA": "", "JURIS_SC_SCRIPT_PATH": "", "JURIS_SC_SCRIPT_COMMAND": ""}):
+            integration = ConsultationIntegration(script_path=None, command=None)
         self.assertFalse(integration.available)
         self.assertTrue(
             "EPROC_USUARIO" in integration.detail

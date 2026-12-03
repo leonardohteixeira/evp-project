@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  ChevronLeft,
   CircleHelp,
   FileSearch,
   Menu,
@@ -8,6 +7,7 @@ import {
   PanelLeftOpen,
   Scale,
   SearchCheck,
+  UsersRound,
   X,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -18,8 +18,9 @@ interface AppShellProps {
   view: ViewName;
   onNavigate: (view: ViewName) => void;
   health: HealthResponse | null;
-  user: AuthUser | null;
+  user: AuthUser;
   onLogout: () => void;
+  loggingOut: boolean;
 }
 
 const pages: Record<ViewName, { title: string; subtitle: string }> = {
@@ -35,15 +36,20 @@ const pages: Record<ViewName, { title: string; subtitle: string }> = {
     title: "Dashboard",
     subtitle: "Uma visão objetiva do histórico armazenado neste computador.",
   },
+  admin: {
+    title: "Administração",
+    subtitle: "Crie contas e confira quem tem acesso à plataforma.",
+  },
 };
 
 const navigation: Array<{ id: ViewName; label: string; icon: typeof FileSearch }> = [
   { id: "new", label: "Nova consulta", icon: FileSearch },
   { id: "results", label: "Resultados", icon: SearchCheck },
   { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+  { id: "admin", label: "Administração", icon: UsersRound },
 ];
 
-export function AppShell({ children, view, onNavigate, health, user, onLogout }: AppShellProps) {
+export function AppShell({ children, view, onNavigate, health, user, onLogout, loggingOut }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const page = pages[view];
@@ -85,7 +91,7 @@ export function AppShell({ children, view, onNavigate, health, user, onLogout }:
         </div>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
-          {navigation.map((item) => {
+          {navigation.filter((item) => item.id !== "admin" || user.role === "admin").map((item) => {
             const Icon = item.icon;
             return (
               <button
@@ -138,13 +144,11 @@ export function AppShell({ children, view, onNavigate, health, user, onLogout }:
               <CircleHelp size={21} />
             </a>
             <div className="topbar-separator" />
-            {user ? (
-              <button className="account-button" onClick={onLogout} title={`Sair de ${user.email}`}>
-                <span className="local-avatar">{user.email[0]?.toUpperCase() ?? "G"}</span>
-                <span className="account-email">{user.email}</span>
-                <span className="account-logout">Sair</span>
-              </button>
-            ) : <div className="local-avatar" title="Ambiente local">L</div>}
+            <button className="account-button" onClick={onLogout} disabled={loggingOut} aria-label="Sair da plataforma">
+              <span className="local-avatar" aria-hidden="true">{user.username[0].toUpperCase()}</span>
+              <span className="account-name" title={user.username}>{user.username}</span>
+              <span className="account-logout">{loggingOut ? "Saindo…" : "Sair"}</span>
+            </button>
           </div>
         </header>
         <main className="main-content">{children}</main>

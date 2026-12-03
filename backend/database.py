@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
+
+
+DEFAULT_DB = Path(os.getenv(
+    "JURIS_SC_DB_PATH",
+    Path(__file__).resolve().parents[1] / "database" / "juris_sc.sqlite3",
+))
 
 
 def utc_now() -> str:

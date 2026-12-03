@@ -1,14 +1,11 @@
-export interface AuthConfig {
-  required: boolean;
-  configured: boolean;
-  clientId: string;
-}
-
 export interface AuthUser {
-  email: string;
+  id: number;
+  username: string;
+  role: "admin" | "user";
+  active: boolean;
 }
 
-export type ViewName = "new" | "results" | "dashboard";
+export type ViewName = "new" | "results" | "dashboard" | "admin";
 
 export type ValidationKind = "valid" | "invalid" | "duplicate";
 

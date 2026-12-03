@@ -33,6 +33,7 @@ export function Results({ refreshKey, notify }: ResultsProps) {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selected, setSelected] = useState<ConsultationItem | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -76,21 +77,24 @@ export function Results({ refreshKey, notify }: ResultsProps) {
   }
 
   async function exportResults() {
-    if (!filtered.length) return;
-    const XLSX = await import("xlsx");
-    const rows = filtered.map((item) => ({
-      "Número do processo": item.process_number,
-      Status: itemStatusLabel[item.status],
-      "Data da consulta": formatDate(item.queried_at),
-      Arquivo: item.file_name || "",
-      Resultado: item.result === null ? "" : JSON.stringify(item.result),
-      Erro: item.error_message || "",
-    }));
-    const worksheet = XLSX.utils.json_to_sheet(rows);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Resultados");
-    XLSX.writeFile(workbook, `resultados-juris-sc-${new Date().toISOString().slice(0, 10)}.xlsx`);
-    notify({ type: "success", title: "Resultados exportados", message: `${filtered.length} registro(s) incluído(s).` });
+    if (!filtered.length || exporting) return;
+    setExporting(true);
+    try {
+      const [xlsx, { buildConsultationWorkbook }] = await Promise.all([
+        import("xlsx"), import("../lib/consultationExport"),
+      ]);
+      const workbook = buildConsultationWorkbook(xlsx, filtered);
+      xlsx.writeFileXLSX(workbook, `consultas-juris-sc-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      notify({ type: "success", title: "Detalhes exportados", message: `${filtered.length} consulta(s) incluída(s).` });
+    } catch (error) {
+      notify({
+        type: "error",
+        title: "Não foi possível exportar os detalhes",
+        message: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setExporting(false);
+    }
   }
 
   return (
@@ -117,7 +121,10 @@ export function Results({ refreshKey, notify }: ResultsProps) {
       <section className="surface-panel results-panel">
         <div className="section-header results-heading">
           <div><h2>Processos consultados</h2><p>Pesquise, filtre e abra apenas os dados realmente retornados.</p></div>
-          <button className="button secondary" onClick={() => void exportResults()} disabled={!filtered.length}><Download size={17} /> Exportar Excel</button>
+          <button className="button secondary" onClick={() => void exportResults()} disabled={loading || !filtered.length || exporting}>
+            {exporting ? <LoaderCircle size={17} className="spin" /> : <Download size={17} />}
+            {exporting ? "Exportando…" : "Exportar detalhes para Excel"}
+          </button>
         </div>
         <div className="table-toolbar">
           <label className="search-field"><Search size={18} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Pesquisar por número do processo" /></label>

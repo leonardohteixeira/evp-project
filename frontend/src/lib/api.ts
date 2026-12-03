@@ -3,18 +3,17 @@ import type {
   ConsultationRun,
   DashboardData,
   HealthResponse,
-  AuthConfig,
   AuthUser,
 } from "../types";
 
-const API_ROOT = import.meta.env.VITE_API_URL ?? "";
+export const SESSION_EXPIRED = "juris-sc:session-expired";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_ROOT}${path}`, {
+    response = await fetch(path, {
       ...init,
-      credentials: "include",
+      credentials: "same-origin",
       headers: {
         "Content-Type": "application/json",
         ...init?.headers,
@@ -25,25 +24,38 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    if (response.status === 401 && path !== "/api/auth/login") {
+      window.dispatchEvent(new Event(SESSION_EXPIRED));
+    }
     throw new Error(payload.error || "A operação não pôde ser concluída.");
   }
   return payload as T;
 }
 
 export const api = {
-  authConfig: () => request<AuthConfig>("/api/auth/config"),
-  authMe: () => request<{ authenticated: boolean; user: AuthUser | null }>("/api/auth/me"),
-  googleLogin: (credential: string) =>
-    request<{ authenticated: boolean; user: AuthUser }>("/api/auth/google", {
+  authMe: () => request<{ user: AuthUser | null }>("/api/auth/me"),
+  login: (username: string, password: string) =>
+    request<{ user: AuthUser }>("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ credential }),
+      body: JSON.stringify({ username, password }),
     }),
   logout: () =>
-    request<{ authenticated: boolean }>("/api/auth/logout", {
+    request<{ user: null }>("/api/auth/logout", {
       method: "POST",
       body: "{}",
     }),
-  health: () => request<HealthResponse>("/api/health"),
+  listUsers: () => request<AuthUser[]>("/api/admin/users"),
+  createUser: (username: string, password: string) =>
+    request<AuthUser>("/api/admin/users", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    }),
+  setUserActive: (userId: number, active: boolean) =>
+    request<AuthUser>(`/api/admin/users/${userId}/status`, {
+      method: "POST",
+      body: JSON.stringify({ active }),
+    }),
+  health: () => request<HealthResponse>("/api/integration"),
   dashboard: () => request<DashboardData>("/api/dashboard"),
   listRuns: () => request<ConsultationRun[]>("/api/runs"),
   listResults: () => request<ConsultationItem[]>("/api/results"),
